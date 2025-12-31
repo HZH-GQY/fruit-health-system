@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>API测试</title>
+</head>
+<body>
+    <h1>API测试页面</h1>
+    <button onclick="testAPI()">测试API</button>
+    <div id="result"></div>
+
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '正在加载...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/patients');
+                const data = await response.json();
+                resultDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                console.log('数据:', data);
+            } catch (error) {
+                resultDiv.innerHTML = '错误: ' + error.message;
+                console.error('错误:', error);
+            }
+        }
+        
+        // 自动测试
+        window.onload = () => {
+            testAPI();
+        };
+    </script>
+</body>
+</html>

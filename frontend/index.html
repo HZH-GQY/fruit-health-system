@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水果推荐和识别警告系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍎 水果推荐和识别警告系统</h1>
+            <p>智能健康管理，守护您的饮食安全</p>
+        </header>
+
+        <div class="main-content">
+            <!-- 病人选择 -->
+            <section class="patient-section">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2>选择病人</h2>
+                    <button id="managePatientBtn" class="btn btn-secondary">👥 管理病人</button>
+                </div>
+                <select id="patientSelect" class="patient-select">
+                    <option value="">请选择病人...</option>
+                </select>
+                <div id="patientInfo" class="patient-info"></div>
+            </section>
+
+            <!-- 功能标签页 -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="recommend">AI推荐水果</button>
+                <button class="tab-btn" data-tab="detect">实时识别</button>
+                <button class="tab-btn" data-tab="check">安全检查</button>
+                <button class="tab-btn" data-tab="diet-plan">🍽️ 饮食计划</button>
+                <button class="tab-btn" data-tab="chat">🤖 AI助手</button>
+            </div>
+
+            <!-- 功能1: AI推荐 -->
+            <section id="recommend" class="tab-content active">
+                <h2>🤖 AI智能推荐</h2>
+                <button id="getRecommendBtn" class="btn btn-primary">获取推荐</button>
+                <div id="recommendResult" class="result-box"></div>
+            </section>
+
+            <!-- 功能2: 实时识别 -->
+            <section id="detect" class="tab-content">
+                <h2>📷 实时水果识别</h2>
+                <div class="camera-section">
+                    <video id="video" autoplay></video>
+                    <canvas id="canvas" style="display:none;"></canvas>
+                    <img id="uploadedImage" style="display:none; max-width: 640px; border-radius: 10px; margin: 20px 0;">
+                    <div class="camera-controls">
+                        <button id="startCameraBtn" class="btn btn-primary">启动摄像头</button>
+                        <button id="captureBtn" class="btn btn-success" disabled>拍照识别</button>
+                        <button id="stopCameraBtn" class="btn btn-danger" disabled>停止摄像头</button>
+                    </div>
+                    <input type="file" id="uploadImage" accept="image/*" style="display:none;">
+                    <button id="uploadBtn" class="btn btn-secondary">上传图片识别</button>
+                </div>
+                <div id="detectResult" class="result-box"></div>
+            </section>
+
+            <!-- 功能3: 安全检查 -->
+            <section id="check" class="tab-content">
+                <h2>⚠️ 安全检查</h2>
+                <div class="check-form">
+                    <label>输入水果名称：</label>
+                    <input type="text" id="fruitInput" placeholder="例如：苹果、香蕉">
+                    <button id="checkSafetyBtn" class="btn btn-primary">检查安全性</button>
+                </div>
+                <div id="checkResult" class="result-box"></div>
+            </section>
+
+            <!-- 功能4: 每日饮食计划 -->
+            <section id="diet-plan" class="tab-content">
+                <h2>🍽️ 每日饮食计划</h2>
+                <p class="diet-subtitle">根据您的健康状况，为您定制个性化的水果饮食计划</p>
+                
+                <!-- 提醒设置区域 -->
+                <div class="reminder-settings">
+                    <div class="reminder-header">
+                        <h3>⏰ 饮食提醒设置</h3>
+                        <p class="reminder-subtitle">设置用餐提醒时间，我们会在指定时间通知您</p>
+                    </div>
+                    
+                    <div class="reminder-grid">
+                        <!-- 早餐提醒 -->
+                        <div class="reminder-item">
+                            <div class="reminder-icon">🌅</div>
+                            <div class="reminder-content">
+                                <label class="reminder-label">早餐提醒</label>
+                                <div class="reminder-controls">
+                                    <input type="time" id="breakfastReminderTime" class="time-input" value="08:00">
+                                    <label class="switch">
+                                        <input type="checkbox" id="breakfastReminderEnabled" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 午餐提醒 -->
+                        <div class="reminder-item">
+                            <div class="reminder-icon">☀️</div>
+                            <div class="reminder-content">
+                                <label class="reminder-label">午餐提醒</label>
+                                <div class="reminder-controls">
+                                    <input type="time" id="lunchReminderTime" class="time-input" value="12:00">
+                                    <label class="switch">
+                                        <input type="checkbox" id="lunchReminderEnabled" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 晚餐提醒 -->
+                        <div class="reminder-item">
+                            <div class="reminder-icon">🌙</div>
+                            <div class="reminder-content">
+                                <label class="reminder-label">晚餐提醒</label>
+                                <div class="reminder-controls">
+                                    <input type="time" id="dinnerReminderTime" class="time-input" value="18:00">
+                                    <label class="switch">
+                                        <input type="checkbox" id="dinnerReminderEnabled" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="reminder-actions">
+                        <button id="saveRemindersBtn" class="btn btn-primary">
+                            <span class="btn-icon">💾</span> 保存提醒设置
+                        </button>
+                        <button id="testNotificationBtn" class="btn btn-secondary">
+                            <span class="btn-icon">🔔</span> 测试通知
+                        </button>
+                    </div>
+                    
+                    <div class="reminder-note">
+                        <span class="note-icon">ℹ️</span>
+                        <span>提示：首次使用需要授权浏览器通知权限</span>
+                    </div>
+                </div>
+                
+                <!-- 计划生成按钮 -->
+                <div class="diet-actions">
+                    <button id="generatePlanBtn" class="btn btn-primary">
+                        <span class="btn-icon">✨</span> 生成今日计划
+                    </button>
+                    <button id="refreshPlanBtn" class="btn btn-secondary">
+                        <span class="btn-icon">🔄</span> 重新生成
+                    </button>
+                </div>
+                
+                <!-- 今日计划展示 -->
+                <div id="todayPlan" class="today-plan">
+                    <div class="plan-empty">
+                        <div class="empty-icon">📋</div>
+                        <p>暂无今日饮食计划</p>
+                        <p class="empty-hint">点击"生成今日计划"按钮开始</p>
+                    </div>
+                </div>
+                
+                <!-- 早餐计划 -->
+                <div id="breakfastSection" class="meal-section" style="display: none;">
+                    <div class="meal-header">
+                        <h3>🌅 早餐 (建议时间: 7:00-9:00)</h3>
+                        <span class="meal-status" id="breakfastStatus"></span>
+                    </div>
+                    <div id="breakfastFruits" class="fruit-grid"></div>
+                </div>
+                
+                <!-- 午餐计划 -->
+                <div id="lunchSection" class="meal-section" style="display: none;">
+                    <div class="meal-header">
+                        <h3>☀️ 午餐 (建议时间: 11:30-13:00)</h3>
+                        <span class="meal-status" id="lunchStatus"></span>
+                    </div>
+                    <div id="lunchFruits" class="fruit-grid"></div>
+                </div>
+                
+                <!-- 晚餐计划 -->
+                <div id="dinnerSection" class="meal-section" style="display: none;">
+                    <div class="meal-header">
+                        <h3>🌙 晚餐 (建议时间: 17:30-19:00)</h3>
+                        <span class="meal-status" id="dinnerStatus"></span>
+                    </div>
+                    <div id="dinnerFruits" class="fruit-grid"></div>
+                </div>
+                
+                <!-- 历史记录区域 -->
+                <div class="history-section">
+                    <div class="history-header">
+                        <h3>📅 历史记录</h3>
+                        <p class="history-subtitle">查看过去的饮食计划和完成情况</p>
+                    </div>
+                    
+                    <!-- 日期选择器 -->
+                    <div class="history-controls">
+                        <div class="date-selector">
+                            <label for="historyDate">选择日期：</label>
+                            <input type="date" id="historyDate" class="date-input">
+                            <button id="loadHistoryBtn" class="btn btn-primary">
+                                <span class="btn-icon">🔍</span> 查看记录
+                            </button>
+                        </div>
+                        <div class="quick-dates">
+                            <button class="btn btn-secondary btn-sm" data-days="1">昨天</button>
+                            <button class="btn btn-secondary btn-sm" data-days="3">3天前</button>
+                            <button class="btn btn-secondary btn-sm" data-days="7">7天前</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 历史记录展示 -->
+                    <div id="historyContent" class="history-content">
+                        <div class="history-empty">
+                            <div class="empty-icon">📋</div>
+                            <p>请选择日期查看历史记录</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 历史记录详情 -->
+                    <div id="historyDetails" class="history-details" style="display: none;">
+                        <!-- 日期和完成率 -->
+                        <div class="history-summary">
+                            <div class="history-date">
+                                <span class="date-icon">📅</span>
+                                <span id="historyDateDisplay"></span>
+                            </div>
+                            <div class="completion-rate">
+                                <div class="rate-label">完成率</div>
+                                <div class="rate-value" id="completionRate">0%</div>
+                                <div class="rate-bar">
+                                    <div class="rate-progress" id="completionProgress" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 历史早餐 -->
+                        <div class="history-meal-section">
+                            <div class="meal-header">
+                                <h4>🌅 早餐</h4>
+                                <span class="meal-completion" id="breakfastCompletion"></span>
+                            </div>
+                            <div id="historyBreakfast" class="history-fruit-grid"></div>
+                        </div>
+                        
+                        <!-- 历史午餐 -->
+                        <div class="history-meal-section">
+                            <div class="meal-header">
+                                <h4>☀️ 午餐</h4>
+                                <span class="meal-completion" id="lunchCompletion"></span>
+                            </div>
+                            <div id="historyLunch" class="history-fruit-grid"></div>
+                        </div>
+                        
+                        <!-- 历史晚餐 -->
+                        <div class="history-meal-section">
+                            <div class="meal-header">
+                                <h4>🌙 晚餐</h4>
+                                <span class="meal-completion" id="dinnerCompletion"></span>
+                            </div>
+                            <div id="historyDinner" class="history-fruit-grid"></div>
+                        </div>
+                        
+                        <!-- 额外摄入记录 -->
+                        <div id="manualIntakeSection" class="history-meal-section" style="display: none;">
+                            <div class="meal-header">
+                                <h4>📝 额外摄入</h4>
+                            </div>
+                            <div id="manualIntakeList" class="manual-intake-list"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 统计报告区域 -->
+                <div class="statistics-section">
+                    <div class="statistics-header">
+                        <h3>📊 统计报告</h3>
+                        <p class="statistics-subtitle">查看您的饮食习惯和营养摄入统计</p>
+                    </div>
+                    
+                    <!-- 时间范围选择 -->
+                    <div class="statistics-controls">
+                        <label>统计周期：</label>
+                        <div class="period-buttons">
+                            <button class="btn btn-secondary btn-sm period-btn active" data-days="7">最近7天</button>
+                            <button class="btn btn-secondary btn-sm period-btn" data-days="14">最近14天</button>
+                            <button class="btn btn-secondary btn-sm period-btn" data-days="30">最近30天</button>
+                        </div>
+                        <button id="loadStatisticsBtn" class="btn btn-primary">
+                            <span class="btn-icon">📈</span> 生成报告
+                        </button>
+                    </div>
+                    
+                    <!-- 统计内容 -->
+                    <div id="statisticsContent" class="statistics-content">
+                        <div class="statistics-empty">
+                            <div class="empty-icon">📊</div>
+                            <p>暂无统计数据</p>
+                            <p class="empty-hint">点击"生成报告"按钮查看统计</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 统计详情 -->
+                    <div id="statisticsDetails" class="statistics-details" style="display: none;">
+                        <!-- 数据不足提示 -->
+                        <div id="insufficientDataWarning" class="warning-box" style="display: none;">
+                            <span class="warning-icon">⚠️</span>
+                            <div class="warning-content">
+                                <strong>数据不足提示</strong>
+                                <p>当前统计数据较少，建议继续记录饮食以获得更准确的分析结果。</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 完成率统计 -->
+                        <div class="statistics-card">
+                            <div class="card-header">
+                                <h4>📈 饮食计划完成率</h4>
+                                <span class="card-subtitle">每日完成情况趋势</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="completion-summary">
+                                    <div class="summary-item">
+                                        <div class="summary-label">平均完成率</div>
+                                        <div class="summary-value" id="avgCompletionRate">0%</div>
+                                    </div>
+                                    <div class="summary-item">
+                                        <div class="summary-label">最高完成率</div>
+                                        <div class="summary-value" id="maxCompletionRate">0%</div>
+                                    </div>
+                                    <div class="summary-item">
+                                        <div class="summary-label">完成天数</div>
+                                        <div class="summary-value" id="completedDays">0天</div>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="completionChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 常吃水果排行榜 -->
+                        <div class="statistics-card">
+                            <div class="card-header">
+                                <h4>🏆 常吃水果排行榜</h4>
+                                <span class="card-subtitle">您最喜欢的水果</span>
+                            </div>
+                            <div class="card-body">
+                                <div id="topFruitsList" class="top-fruits-list">
+                                    <!-- 动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 营养摄入汇总 -->
+                        <div class="statistics-card">
+                            <div class="card-header">
+                                <h4>🥗 营养摄入汇总</h4>
+                                <span class="card-subtitle">营养成分统计</span>
+                            </div>
+                            <div class="card-body">
+                                <div id="nutritionSummary" class="nutrition-summary">
+                                    <!-- 动态生成 -->
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="nutritionChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 饮食建议 -->
+                        <div class="statistics-card">
+                            <div class="card-header">
+                                <h4>💡 饮食建议</h4>
+                                <span class="card-subtitle">基于您的饮食习惯</span>
+                            </div>
+                            <div class="card-body">
+                                <div id="dietSuggestions" class="diet-suggestions">
+                                    <!-- 动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 功能5: AI对话助手 -->
+            <section id="chat" class="tab-content">
+                <h2>🤖 AI健康助手</h2>
+                <p class="chat-subtitle">智能健康咨询，语音交互，随时为您解答</p>
+                
+                <!-- 快捷问题 -->
+                <div class="quick-questions">
+                    <h3>💡 快捷问题</h3>
+                    <div id="quickQuestions" class="quick-questions-grid"></div>
+                </div>
+                
+                <!-- 聊天区域 -->
+                <div class="chat-container">
+                    <div id="chatMessages" class="chat-messages"></div>
+                </div>
+                
+                <!-- 输入区域 -->
+                <div class="chat-input-container">
+                    <button id="voiceBtn" class="btn btn-voice" title="语音输入">
+                        <span class="voice-icon">🎤</span>
+                    </button>
+                    <input type="text" id="chatInput" class="chat-input" placeholder="输入您的问题，或点击麦克风使用语音..." />
+                    <button id="sendBtn" class="btn btn-primary">发送</button>
+                    <button id="speakBtn" class="btn btn-secondary" title="语音播报">
+                        <span class="speak-icon">🔊</span>
+                    </button>
+                    <button id="clearChatBtn" class="btn btn-danger btn-sm">清空</button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 警告弹窗 -->
+    <div id="alertModal" class="modal">
+        <div class="modal-content alert-danger">
+            <span class="close">&times;</span>
+            <h2>⚠️ 危险警告</h2>
+            <div id="alertMessage"></div>
+        </div>
+    </div>
+
+    <!-- 通用提示弹窗 -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content message-modal">
+            <div class="message-icon" id="messageIcon"></div>
+            <h3 id="messageTitle"></h3>
+            <p id="messageText"></p>
+            <div class="message-buttons">
+                <button id="messageOkBtn" class="btn btn-primary">确定</button>
+                <button id="messageCancelBtn" class="btn btn-secondary" style="display:none;">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 病人管理弹窗 -->
+    <div id="patientManageModal" class="modal">
+        <div class="modal-content">
+            <span class="close-manage">&times;</span>
+            <h2>👥 病人管理</h2>
+            
+            <!-- 添加病人表单 -->
+            <div class="manage-section">
+                <h3>➕ 添加新病人</h3>
+                <form id="addPatientForm" class="patient-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>姓名 *</label>
+                            <input type="text" id="newPatientName" required placeholder="请输入姓名">
+                        </div>
+                        <div class="form-group">
+                            <label>年龄 *</label>
+                            <input type="number" id="newPatientAge" required placeholder="请输入年龄" min="1" max="150">
+                        </div>
+                        <div class="form-group">
+                            <label>性别</label>
+                            <select id="newPatientGender">
+                                <option value="男">男</option>
+                                <option value="女">女</option>
+                                <option value="未知">未知</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>联系电话</label>
+                            <input type="tel" id="newPatientPhone" placeholder="请输入联系电话">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>疾病（多个用逗号分隔）</label>
+                            <input type="text" id="newPatientConditions" placeholder="例如：糖尿病,高血压">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>过敏史（多个用逗号分隔）</label>
+                            <input type="text" id="newPatientAllergies" placeholder="例如：芒果,猕猴桃">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>饮食限制（多个用逗号分隔）</label>
+                            <input type="text" id="newPatientRestrictions" placeholder="例如：杨桃,香蕉">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">添加病人</button>
+                </form>
+            </div>
+            
+            <!-- 病人列表 -->
+            <div class="manage-section">
+                <h3>📋 病人列表</h3>
+                <div id="patientList" class="patient-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 使用合并后的单一JS文件 -->
+    <script src="/js/loading.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>

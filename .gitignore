@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Environment (敏感信息)
+.env
+.env.backup
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Models
+yolov8n.pt
+models/*.pt
+models/*.h5
+models/*.pb
+!models/fruit_detector/weights/best.pt
+
+# Data
+data/*.json
+!data/patients.json
+
+# Datasets (太大)
+datasets/
+
+# Logs
+*.log
+
+# 开发和测试文件
+test_*.py
+integrate_*.py
+setup_*.py
+download_*.py
+train_*.py
+BAIDU_AI_STATUS.md
+START_TEST.md
+PACKAGE_CHECKLIST.md
